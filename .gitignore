@@ -5,9 +5,15 @@ node_modules/
 
 # Expo
 .expo/
+.expo-build-check/
+.expo-build-check-android/
 dist/
 web-build/
 expo-env.d.ts
+
+# Editor
+.cursor/
+.claude/
 
 # Native
 .kotlin/
@@ -31,6 +37,7 @@ yarn-error.*
 *.pem
 
 # local env files
+.env
 .env*.local
 
 # typescript

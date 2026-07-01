@@ -5,6 +5,8 @@ import 'react-native-reanimated';
 
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { AppDataBootstrap } from '@/components/app-data-bootstrap';
+import { PushRegistrationBootstrap } from '@/components/push-registration-bootstrap';
 
 export const unstable_settings = {
   anchor: '(tabs)',
@@ -39,6 +41,8 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkNavTheme : LightNavTheme}>
+      <AppDataBootstrap />
+      <PushRegistrationBootstrap />
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen
@@ -46,6 +50,7 @@ export default function RootLayout() {
           options={{
             headerShown: true,
             headerBackTitle: 'Zurück',
+            headerBackVisible: true,
             presentation: 'card',
           }}
         />

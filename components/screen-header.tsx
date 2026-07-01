@@ -1,9 +1,7 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ThemedText } from '@/components/themed-text';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useUiTokens } from '@/lib/ui/useUiTokens';
 
 type ScreenHeaderProps = {
   title: string;
@@ -12,16 +10,19 @@ type ScreenHeaderProps = {
 
 export function ScreenHeader({ title, subtitle }: ScreenHeaderProps) {
   const insets = useSafeAreaInsets();
-  const colorScheme = useColorScheme() ?? 'light';
-  const colors = Colors[colorScheme];
+  const { colors, spacing, typography } = useUiTokens();
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + 12, backgroundColor: colors.background }]}>
-      <ThemedText type="title" style={styles.title}>
-        {title}
-      </ThemedText>
+    <View
+      style={[
+        styles.container,
+        { paddingTop: insets.top + spacing.md, backgroundColor: colors.background },
+      ]}>
+      <Text style={[typography.display, { color: colors.text }]}>{title}</Text>
       {subtitle ? (
-        <ThemedText style={[styles.subtitle, { color: colors.muted }]}>{subtitle}</ThemedText>
+        <Text style={[typography.meta, { color: colors.muted, marginTop: spacing.xs }]}>
+          {subtitle}
+        </Text>
       ) : null}
     </View>
   );
@@ -29,15 +30,7 @@ export function ScreenHeader({ title, subtitle }: ScreenHeaderProps) {
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     paddingBottom: 16,
-  },
-  title: {
-    fontSize: 28,
-    lineHeight: 34,
-  },
-  subtitle: {
-    fontSize: 15,
-    marginTop: 4,
   },
 });

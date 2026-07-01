@@ -1,108 +1,96 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { EVENT_CATEGORIES, Event } from '@/types/event';
+import { Badge } from '@/lib/ui/components/Badge';
+import { Card } from '@/lib/ui/components/Card';
+import { useUiTokens } from '@/lib/ui/useUiTokens';
+import { formatEventDateTime, formatPrice } from '@/lib/format';
+import { Event } from '@/lib/types/domain';
 
 type EventCardProps = {
   event: Event;
   onPress: () => void;
 };
 
-function formatEventDate(isoDate: string): string {
-  const date = new Date(isoDate);
-  return date.toLocaleDateString('de-DE', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
-
 export function EventCard({ event, onPress }: EventCardProps) {
-  const colorScheme = useColorScheme() ?? 'light';
-  const colors = Colors[colorScheme];
+  const { colors, spacing, typography } = useUiTokens();
+  const categoryIcon = event.category?.icon ?? '📅';
+  const isFeatured = event.status === 'featured';
 
   return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.card,
-        {
-          backgroundColor: colors.card,
-          borderColor: colors.border,
-          opacity: pressed ? 0.85 : 1,
-        },
-      ]}>
-      <View style={styles.header}>
-        <ThemedText type="defaultSemiBold" style={styles.title} numberOfLines={2}>
+    <Card onPress={onPress} style={styles.card}>
+      {event.image_url ? (
+        <Image source={{ uri: event.image_url }} style={styles.image} contentFit="cover" transition={220} />
+      ) : (
+        <View style={[styles.imagePlaceholder, { backgroundColor: colors.accentSoft }]}>
+          <Text style={styles.placeholderIcon}>{categoryIcon}</Text>
+        </View>
+      )}
+
+      <View style={styles.content}>
+        <View style={styles.badgeRow}>
+          {event.category ? (
+            <Badge
+              label={event.category.name}
+              icon={event.category.icon}
+              tone={isFeatured ? 'featured' : 'accent'}
+            />
+          ) : null}
+          {isFeatured ? <Badge label="Highlight" tone="featured" /> : null}
+        </View>
+
+        <Text style={[typography.title, styles.title, { color: colors.text }]} numberOfLines={2}>
           {event.title}
-        </ThemedText>
-        {event.status === 'featured' ? (
-          <View style={[styles.badge, { backgroundColor: colors.featured }]}>
-            <ThemedText style={styles.badgeText}>Featured</ThemedText>
-          </View>
-        ) : null}
+        </Text>
+
+        <Text style={[typography.meta, { color: colors.muted }]}>
+          {formatEventDateTime(event.start_datetime)}
+        </Text>
+
+        <Text style={[typography.bodyMedium, { color: colors.text }]} numberOfLines={1}>
+          {event.location_name ?? 'Ort folgt'}
+        </Text>
+
+        <Text style={[typography.caption, styles.price, { color: colors.tint }]}>
+          {formatPrice(event.price ?? null)}
+        </Text>
       </View>
-
-      <ThemedText style={[styles.category, { color: colors.tint }]}>
-        {EVENT_CATEGORIES[event.category]}
-      </ThemedText>
-
-      <ThemedText style={[styles.meta, { color: colors.muted }]}>
-        {formatEventDate(event.startDate)} · {event.locationName}
-      </ThemedText>
-
-      {event.price ? (
-        <ThemedText style={[styles.price, { color: colors.text }]}>{event.price}</ThemedText>
-      ) : null}
-    </Pressable>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 14,
-    borderWidth: 1,
-    padding: 16,
-    marginBottom: 12,
+    marginBottom: 0,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
+  image: {
+    width: '100%',
+    height: 156,
+  },
+  imagePlaceholder: {
+    width: '100%',
+    height: 156,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  placeholderIcon: {
+    fontSize: 48,
+    lineHeight: 56,
+  },
+  content: {
+    padding: 16,
     gap: 8,
   },
+  badgeRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 4,
+  },
   title: {
-    flex: 1,
-    fontSize: 17,
-    lineHeight: 22,
-  },
-  badge: {
-    borderRadius: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  badgeText: {
-    color: '#FFFFFF',
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  category: {
-    fontSize: 13,
-    fontWeight: '600',
-    marginTop: 8,
-  },
-  meta: {
-    fontSize: 14,
-    marginTop: 6,
-    lineHeight: 20,
+    marginBottom: 2,
   },
   price: {
-    fontSize: 14,
-    fontWeight: '600',
-    marginTop: 8,
+    marginTop: 4,
   },
 });

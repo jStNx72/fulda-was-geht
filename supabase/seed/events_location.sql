@@ -1,0 +1,31 @@
+-- Example inserts / updates for the dual-field location model.
+-- Run after applying migrations. Adjust IDs and values for your environment.
+
+-- INSERT template (all location fields):
+-- insert into public.events (
+--   title,
+--   description,
+--   category_id,
+--   start_datetime,
+--   status,
+--   location_name,
+--   address,
+--   latitude,
+--   longitude
+-- ) values (
+--   'Open Air im Schlossgarten',
+--   'Live-Musik im Park',
+--   '<category-uuid>',
+--   '2026-07-15 19:00:00+00',
+--   'approved',
+--   'Schlossgarten Fulda',
+--   'Schlossgarten 1, 36037 Fulda',
+--   50.5521,
+--   9.6754
+-- );
+
+-- Backfill address for existing rows (example — customize per event):
+-- update public.events
+-- set address = 'Zieherser Weg 27, 36037 Fulda'
+-- where location_name = 'VILLA'
+--   and address is null;
